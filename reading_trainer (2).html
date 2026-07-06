@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>קצב | תרגול שטף קריאה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Assistant:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #EEF2EF;
+    --paper-raised: #FAFBFA;
+    --ink: #1B2430;
+    --ink-soft: #4A5560;
+    --teal: #1F6F63;
+    --teal-deep: #144B43;
+    --amber: #E0A458;
+    --amber-soft: #F3DFC0;
+    --rule: #C9D2CC;
+    --danger: #B8543E;
+    --radius: 14px;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'Assistant', sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding: 32px 16px 64px;
+  }
+
+  .wrap{ width:100%; max-width: 880px; }
+
+  header{ margin-bottom: 28px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--teal-deep);
+    text-transform: uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 6px;
+  }
+  .eyebrow::before{
+    content:"";
+    width: 22px; height: 2px;
+    background: var(--amber);
+    display:inline-block;
+  }
+  h1{
+    font-family:'Frank Ruhl Libre', serif;
+    font-weight: 900;
+    font-size: clamp(32px, 5vw, 46px);
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .sub{ color: var(--ink-soft); font-size: 16px; max-width: 60ch; line-height:1.6; }
+
+  .card{
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 0 rgba(27,36,48,0.03);
+  }
+
+  label.field-label{
+    display:block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+
+  textarea{
+    width:100%;
+    min-height: 160px;
+    resize: vertical;
+    font-family:'Frank Ruhl Libre', serif;
+    font-size: 19px;
+    line-height: 1.9;
+    padding: 16px;
+    border-radius: 10px;
+    border: 1px solid var(--rule);
+    background: #fff;
+    color: var(--ink);
+    direction: rtl;
+  }
+  textarea:focus{ outline: 2px solid var(--teal); outline-offset: 1px; }
+
+  .row{ display:flex; gap: 16px; flex-wrap: wrap; align-items:flex-end; margin-top:16px; }
+  .col{ flex:1 1 200px; min-width: 180px; }
+
+  .toggle-group{
+    display:flex;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow:hidden;
+    background:#fff;
+  }
+  .toggle-group button{
+    flex:1;
+    padding: 11px 8px;
+    border:none;
+    background: transparent;
+    font-family:'Assistant', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color: var(--ink-soft);
+    cursor:pointer;
+    transition: background .15s, color .15s;
+  }
+  .toggle-group button.active{
+    background: var(--teal);
+    color: #fff;
+  }
+  .toggle-group button:not(.active):hover{ background: var(--paper); }
+
+  .speed-box{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:#fff;
+    border:1px solid var(--rule);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  input[type=range]{
+    flex:1;
+    accent-color: var(--teal);
+  }
+  .wpm-readout{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 15px;
+    min-width: 74px;
+    text-align:center;
+    color: var(--teal-deep);
+    font-weight:600;
+  }
+
+  .btn{
+    font-family:'Assistant', sans-serif;
+    font-weight:700;
+    font-size:15px;
+    border-radius: 10px;
+    padding: 12px 22px;
+    border: none;
+    cursor:pointer;
+    transition: transform .08s ease, background .15s;
+  }
+  .btn:active{ transform: scale(0.97); }
+  .btn-primary{ background: var(--teal); color:#fff; }
+  .btn-primary:hover{ background: var(--teal-deep); }
+  .btn-ghost{ background: transparent; color: var(--ink-soft); border:1px solid var(--rule); }
+  .btn-ghost:hover{ background: var(--paper); }
+  .btn-row{ display:flex; gap:10px; margin-top: 18px; flex-wrap:wrap; }
+
+  /* Reading stage */
+  #stage{ display:none; }
+  #stage.visible{ display:block; }
+  #setup.hidden{ display:none; }
+
+  .stage-card{
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 0;
+    overflow:hidden;
+  }
+  .progress-track{
+    height: 5px;
+    background: var(--paper);
+    position:relative;
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background: linear-gradient(90deg, var(--amber), var(--teal));
+    transition: width .08s linear;
+  }
+
+  .stage-inner{ padding: 40px 32px 32px; min-height: 260px; }
+
+  /* RSVP word mode */
+  #rsvp-view{ display:none; text-align:center; padding: 40px 0; }
+  #rsvp-word{
+    font-family:'Frank Ruhl Libre', serif;
+    font-weight: 700;
+    font-size: var(--read-font-size, 32px);
+    color: var(--ink);
+    min-height: 90px;
+  }
+  .rsvp-ruler{
+    width: 100%;
+    height:2px;
+    background: var(--rule);
+    margin-top: 24px;
+    position:relative;
+  }
+  .rsvp-ruler::before{
+    content:"";
+    position:absolute;
+    top:-3px; right:50%;
+    width:8px; height:8px;
+    border-radius:50%;
+    background: var(--amber);
+    transform: translateX(50%);
+  }
+
+  /* Running text mode */
+  #text-view{
+    display:none;
+    font-family:'Frank Ruhl Libre', serif;
+    font-size: var(--read-font-size, 32px);
+    line-height: 2.3;
+    text-align: right;
+    max-height: 420px;
+    overflow-y:auto;
+    scroll-behavior:smooth;
+  }
+  #text-view span.word{
+    padding: 2px 3px;
+    border-radius:4px;
+    transition: background .1s, color .1s;
+  }
+  #text-view span.word.current{
+    background: var(--amber-soft);
+    box-shadow: 0 0 0 2px var(--amber-soft);
+  }
+  #text-view span.word.read{
+    color: var(--ink-soft);
+  }
+
+  .stage-controls{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 24px;
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+    flex-wrap:wrap;
+  }
+  .stage-controls .speed-box{ flex:1 1 220px; }
+  .stage-btns{ display:flex; gap:8px; }
+  .icon-btn{
+    width:44px; height:44px;
+    border-radius:50%;
+    border:1px solid var(--rule);
+    background:#fff;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:16px;
+    color: var(--teal-deep);
+  }
+  .icon-btn:hover{ background: var(--paper); }
+  .icon-btn.primary{ background: var(--teal); color:#fff; border-color: var(--teal); }
+  .icon-btn.primary:hover{ background: var(--teal-deep); }
+
+  .status-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color: var(--ink-soft);
+    text-align:center;
+    padding: 10px 0 0;
+  }
+
+  .hint{
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top:10px;
+  }
+
+  footer{
+    margin-top: 24px;
+    font-size:12px;
+    color: var(--ink-soft);
+    text-align:center;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .progress-fill, #text-view{ transition:none; scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">תרגול שטף קריאה</div>
+    <h1>קֶצֶב</h1>
+    <div class="sub">הדביקו טקסט לתרגול, בחרו מצב קריאה וקצב, ותנו לסמן להוביל את העין קדימה — בלי לעצור, בלי לחזור אחורה.</div>
+  </header>
+
+  <div id="setup">
+    <div class="card">
+      <label class="field-label" for="input-text">הטקסט לתרגול</label>
+      <textarea id="input-text" placeholder="הדביקו כאן טקסט...">בְּיוֹם קַיִץ חַם יָצְאוּ הַיְלָדִים אֶל הַחוֹף. הַשֶּׁמֶשׁ זָרְחָה בַּשָּׁמַיִם וְהַיָּם הָיָה שָׁקֵט וְכָחֹל. הֵם שִׂחֲקוּ בַּחוֹל, בָּנוּ טִירָה גְּדוֹלָה, וְקָפְצוּ בַּגַּלִּים הַקְּטַנִּים. לְאַט לְאַט הֵם לָמְדוּ לִקְרֹא מַהֵר יוֹתֵר, מִלָּה אַחַר מִלָּה, בְּלִי לַעֲצֹר וּבְלִי לְהַבִּיט אֲחוֹרָה.</textarea>
+
+      <div class="row">
+        <div class="col">
+          <label class="field-label">מצב תרגול</label>
+          <div class="toggle-group" id="mode-toggle">
+            <button data-mode="text" class="active">טקסט רץ עם סמן</button>
+            <button data-mode="rsvp">מילה אחר מילה</button>
+          </div>
+        </div>
+        <div class="col">
+          <label class="field-label">קצב קריאה (מילים לדקה)</label>
+          <div class="speed-box">
+            <input type="range" id="wpm-setup" min="60" max="500" step="10" value="160">
+            <span class="wpm-readout" id="wpm-setup-readout">160</span>
+          </div>
+        </div>
+        <div class="col">
+          <label class="field-label">גודל טקסט</label>
+          <div class="speed-box">
+            <input type="range" id="fontsize-setup" min="20" max="80" step="2" value="32">
+            <span class="wpm-readout" id="fontsize-setup-readout">32</span>
+          </div>
+        </div>
+      </div>
+      <div class="hint">אפשר לשתול כאן כל טקסט — מילים בודדות מופרדות ברווח (למשל: "כלב חתול שולחן") לתרגול ברמת מילה, או פסקה שלמה לתרגול שטף.</div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="start-btn">התחל תרגול</button>
+        <button class="btn btn-ghost" id="sample-btn">טען טקסט לדוגמה אחר</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="stage">
+    <div class="stage-card">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="stage-inner">
+        <div id="rsvp-view">
+          <div id="rsvp-word">מוכנים?</div>
+          <div class="rsvp-ruler"></div>
+        </div>
+        <div id="text-view"></div>
+      </div>
+      <div class="stage-controls">
+        <div class="stage-btns">
+          <button class="icon-btn primary" id="play-btn" title="הפעל / השהה (רווח)">▶</button>
+          <button class="icon-btn" id="restart-btn" title="התחל מחדש">⟲</button>
+          <button class="icon-btn" id="back-btn" title="חזרה לעריכה">✎</button>
+        </div>
+        <div class="speed-box">
+          <span class="wpm-readout" id="wpm-live-readout">160</span>
+          <input type="range" id="wpm-live" min="60" max="500" step="10" value="160">
+        </div>
+        <div class="speed-box">
+          <span class="wpm-readout" id="fontsize-live-readout">32</span>
+          <input type="range" id="fontsize-live" min="20" max="80" step="2" value="32">
+        </div>
+      </div>
+    </div>
+    <div class="status-line" id="status-line">מילה 0 מתוך 0</div>
+  </div>
+
+  <footer>קיצור מקלדת: רווח = הפעלה/השהיה &nbsp;·&nbsp; R = התחלה מחדש</footer>
+</div>
+
+<script>
+(function(){
+  const setupEl = document.getElementById('setup');
+  const stageEl = document.getElementById('stage');
+  const inputText = document.getElementById('input-text');
+  const modeToggle = document.getElementById('mode-toggle');
+  const wpmSetup = document.getElementById('wpm-setup');
+  const wpmSetupReadout = document.getElementById('wpm-setup-readout');
+  const wpmLive = document.getElementById('wpm-live');
+  const wpmLiveReadout = document.getElementById('wpm-live-readout');
+  const fontsizeSetup = document.getElementById('fontsize-setup');
+  const fontsizeSetupReadout = document.getElementById('fontsize-setup-readout');
+  const fontsizeLive = document.getElementById('fontsize-live');
+  const fontsizeLiveReadout = document.getElementById('fontsize-live-readout');
+  const startBtn = document.getElementById('start-btn');
+  const sampleBtn = document.getElementById('sample-btn');
+  const playBtn = document.getElementById('play-btn');
+  const restartBtn = document.getElementById('restart-btn');
+  const backBtn = document.getElementById('back-btn');
+  const progressFill = document.getElementById('progress-fill');
+  const statusLine = document.getElementById('status-line');
+  const rsvpView = document.getElementById('rsvp-view');
+  const rsvpWord = document.getElementById('rsvp-word');
+  const textView = document.getElementById('text-view');
+
+  const samples = [
+    "בְּיוֹם קַיִץ חַם יָצְאוּ הַיְלָדִים אֶל הַחוֹף. הַשֶּׁמֶשׁ זָרְחָה בַּשָּׁמַיִם וְהַיָּם הָיָה שָׁקֵט וְכָחֹל. הֵם שִׂחֲקוּ בַּחוֹל, בָּנוּ טִירָה גְּדוֹלָה, וְקָפְצוּ בַּגַּלִּים הַקְּטַנִּים.",
+    "כֶּלֶב חָתוּל שֻׁלְחָן כִּסֵּא סֵפֶר עֵט מַחְבֶּרֶת יַלְקוּט תַּפּוּחַ בַּיִת חָלוֹן דֶּלֶת גִּנָּה עֵץ פֶּרַח שֶׁמֶשׁ יָרֵחַ כּוֹכָב",
+    "הַמְּכוֹנִית נָסְעָה בִּמְהִירוּת בַּכְּבִישׁ הָרָטֹב. הַנֶּהָג הִבִּיט קָדִימָה בְּרִיכּוּז, כִּי הַגֶּשֶׁם יָרַד חָזָק וְהַרְאוּת הָיְתָה מוּגְבֶּלֶת. לְפֶתַע הוֹפִיעָה קֶשֶׁת בֶּעָנָן, וְהַנּוֹף כֻּלּוֹ נִצְבַּע בְּצִבְעֵי זָהָב."
+  ];
+  let sampleIdx = 0;
+
+  let mode = 'text';
+  let words = [];
+  let idx = 0;
+  let timer = null;
+  let playing = false;
+  let wpm = 160;
+
+  // --- mode toggle ---
+  modeToggle.addEventListener('click', (e)=>{
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    [...modeToggle.children].forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+  });
+
+  // --- wpm sync ---
+  function setWpm(v){
+    wpm = Math.max(60, Math.min(500, parseInt(v,10)||160));
+    wpmSetup.value = wpm; wpmSetupReadout.textContent = wpm;
+    wpmLive.value = wpm; wpmLiveReadout.textContent = wpm;
+  }
+  wpmSetup.addEventListener('input', e=>setWpm(e.target.value));
+  wpmLive.addEventListener('input', e=>setWpm(e.target.value));
+
+  function setFontSize(v){
+    const size = Math.max(20, Math.min(80, parseInt(v,10)||32));
+    fontsizeSetup.value = size; fontsizeSetupReadout.textContent = size;
+    fontsizeLive.value = size; fontsizeLiveReadout.textContent = size;
+    document.documentElement.style.setProperty('--read-font-size', size + 'px');
+  }
+  fontsizeSetup.addEventListener('input', e=>setFontSize(e.target.value));
+  fontsizeLive.addEventListener('input', e=>setFontSize(e.target.value));
+
+  sampleBtn.addEventListener('click', ()=>{
+    sampleIdx = (sampleIdx+1) % samples.length;
+    inputText.value = samples[sampleIdx];
+  });
+
+  // --- prepare words ---
+  function tokenize(text){
+    return text.trim().split(/\s+/).filter(Boolean);
+  }
+
+  function avgLen(arr){
+    if(!arr.length) return 5;
+    return arr.reduce((s,w)=>s+w.length,0)/arr.length;
+  }
+
+  function buildTextView(){
+    textView.innerHTML = words.map((w,i)=>`<span class="word" data-i="${i}">${escapeHtml(w)}</span>`).join(' ');
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function updateStatus(){
+    statusLine.textContent = `מילה ${Math.min(idx, words.length)} מתוך ${words.length}`;
+    const pct = words.length ? (idx/words.length)*100 : 0;
+    progressFill.style.width = pct + '%';
+  }
+
+  function stepDurationMs(word){
+    const base = 60000 / wpm;
+    const avg = avgLen(words);
+    const factor = Math.max(0.6, Math.min(1.6, (word.length || avg) / avg));
+    return base * factor;
+  }
+
+  function showCurrent(){
+    if(mode === 'rsvp'){
+      rsvpWord.textContent = words[idx] || '✓';
+    } else {
+      const prev = textView.querySelector('.word.current');
+      if(prev) { prev.classList.remove('current'); prev.classList.add('read'); }
+      const cur = textView.querySelector(`.word[data-i="${idx}"]`);
+      if(cur){
+        cur.classList.add('current');
+        cur.scrollIntoView({block:'center', behavior:'smooth'});
+      }
+    }
+    updateStatus();
+  }
+
+  function tick(){
+    if(idx >= words.length){
+      pause();
+      if(mode==='rsvp') rsvpWord.textContent = 'סיימת! 🎉';
+      statusLine.textContent = `סיימת ${words.length} מילים.`;
+      progressFill.style.width = '100%';
+      return;
+    }
+    showCurrent();
+    const dur = stepDurationMs(words[idx]);
+    idx++;
+    timer = setTimeout(tick, dur);
+  }
+
+  function play(){
+    if(playing || words.length===0) return;
+    playing = true;
+    playBtn.textContent = '⏸';
+    tick();
+  }
+  function pause(){
+    playing = false;
+    playBtn.textContent = '▶';
+    clearTimeout(timer);
+  }
+  function restart(){
+    pause();
+    idx = 0;
+    textView.querySelectorAll('.word').forEach(s=>s.classList.remove('current','read'));
+    rsvpWord.textContent = 'מוכנים?';
+    updateStatus();
+  }
+
+  playBtn.addEventListener('click', ()=> playing ? pause() : play());
+  restartBtn.addEventListener('click', restart);
+  backBtn.addEventListener('click', ()=>{
+    pause();
+    stageEl.classList.remove('visible');
+    setupEl.classList.remove('hidden');
+  });
+
+  startBtn.addEventListener('click', ()=>{
+    const text = inputText.value;
+    words = tokenize(text);
+    if(words.length===0) return;
+    idx = 0;
+    setWpm(wpmSetup.value);
+
+    rsvpView.style.display = mode==='rsvp' ? 'block' : 'none';
+    textView.style.display = mode==='text' ? 'block' : 'none';
+    buildTextView();
+    updateStatus();
+    rsvpWord.textContent = 'מוכנים?';
+
+    setupEl.classList.add('hidden');
+    stageEl.classList.add('visible');
+  });
+
+  document.addEventListener('keydown', (e)=>{
+    if(!stageEl.classList.contains('visible')) return;
+    if(e.code === 'Space'){ e.preventDefault(); playing ? pause() : play(); }
+    if(e.key === 'r' || e.key === 'R'){ restart(); }
+  });
+
+  setWpm(160);
+  setFontSize(32);
+})();
+</script>
+</body>
+</html>
